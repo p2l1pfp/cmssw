@@ -179,7 +179,8 @@ namespace L1METEmu {
     const ap_ufixed<39, 24> pt2 = met_xy.hwPx * met_xy.hwPx + met_xy.hwPy * met_xy.hwPy;
     hls_met.hwPt = l1ct::sqrt_ref<pt_t>(pt2);
 #ifdef CMSSW_GIT_HASH
-    hls_met.hwPhi =phi_t(ap_fixed<26, 11>(atan2(met_xy.hwPy.to_float(), met_xy.hwPx.to_float())) * ap_fixed<26, 11>(phi_scale));
+    hls_met.hwPhi =
+        phi_t(ap_fixed<26, 11>(atan2(met_xy.hwPy.to_float(), met_xy.hwPx.to_float())) * ap_fixed<26, 11>(phi_scale));
 #else
     hls_met.hwPhi = phi_t(ap_fixed<26, 11>(hls::atan2(met_xy.hwPy, met_xy.hwPx)) * ap_fixed<26, 11>(phi_scale));
 #endif

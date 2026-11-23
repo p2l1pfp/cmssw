@@ -1,6 +1,7 @@
 import argparse
 import sys
 import math
+import os
 
 # example: cmsRun L1Trigger/Phase2L1ParticleFlow/test/make_l1ct_patternFiles_cfg.py --patternFilesOFF
 # example: cmsRun L1Trigger/Phase2L1ParticleFlow/test/make_l1ct_patternFiles_cfg.py --dumpFilesOFF --serenity
@@ -309,4 +310,7 @@ if not args.patternFilesOFF:
         outputFileExtension = cms.string("txt.gz")
     )
 
-process.source.fileNames  = [ '/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/TT_PU200/inputs140X_1.root' ]
+process.source.fileNames = ["file:inputs140X_1.root"]
+process.l1tSC4NGJetProducer.l1tSC4NGJetModelPath = cms.string(
+    os.environ["CMSSW_BASE"] + "/src/L1TSC4NGJetModel/L1TSC4NGJetModel_v1_0_1"
+)
