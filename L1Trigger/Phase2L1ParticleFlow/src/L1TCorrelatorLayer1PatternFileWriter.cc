@@ -83,6 +83,7 @@ L1TCorrelatorLayer1PatternFileWriter::L1TCorrelatorLayer1PatternFileWriter(const
 
     outputRegions_ = iConfig.getParameter<std::vector<uint32_t>>("outputRegions");
     outputLinksPuppi_ = iConfig.getParameter<std::vector<uint32_t>>("outputLinksPuppi");
+    outputLinksSortedPF_ = iConfig.getParameter<std::vector<int32_t>>("outputLinksSortedPF");
     for (unsigned int i = 0; i < outputLinksPuppi_.size(); ++i) {
       channelIdsOutput_[l1t::demo::LinkId{"puppi", i}].push_back(outputLinksPuppi_[i]);
     }
@@ -104,6 +105,13 @@ L1TCorrelatorLayer1PatternFileWriter::L1TCorrelatorLayer1PatternFileWriter(const
         }
       }
     }
+    if (!outputLinksSortedPF_.empty() && outputLinksSortedPF_[0] >= 0) {
+      for (unsigned int i = 0; i < outputLinksSortedPF_.size(); ++i) {
+        channelIdsOutput_[l1t::demo::LinkId{"sortedpf", i}].push_back(outputLinksSortedPF_[i]);
+      }
+      channelSpecsOutput_["sortedpf"] = {18, 0};
+    }
+
     outputFileWriter_ =
         std::make_unique<l1t::demo::BoardDataWriter>(l1t::demo::parseFileFormat(fileFormat_),
                                                      iConfig.getParameter<std::string>("outputFileName"),
@@ -208,11 +216,11 @@ edm::ParameterSetDescription L1TCorrelatorLayer1PatternFileWriter::getParameterS
 
   description.ifValue(edm::ParameterDescription<std::string>("partition", "Barrel", true),
                       "Barrel" >> (describeTF() and describeGCT() and describeGTT() and describeGMT() and
-                                   describePuppi() and describeEG()) or
+                                   describePuppi() and describeEG() and describeSortedPF()) or
                           "HGCal" >> (describeTF() and describeHGC() and describeGTT() and describeGMT() and
-                                      describePuppi() and describeEG()) or
-                          "HGCalNoTk" >> (describeHGC() and describeGMT() and describePuppi()) or
-                          "HF" >> (describePuppi()));
+                                      describePuppi() and describeEG() and describeSortedPF()) or
+                          "HGCalNoTk" >> (describeHGC() and describeGMT() and describePuppi() and describeSortedPF()) or
+                          "HF" >> (describePuppi() and describeSortedPF()));
   return description;
 }
 
@@ -243,6 +251,10 @@ std::unique_ptr<edm::ParameterDescriptionNode> L1TCorrelatorLayer1PatternFileWri
          edm::ParameterDescription<uint32_t>("nEgammaObjectsOut", 16, true) and
          edm::ParameterDescription<int32_t>("outputBoard", -1, true);
 }
+std::unique_ptr<edm::ParameterDescriptionNode> L1TCorrelatorLayer1PatternFileWriter::describeSortedPF() {
+  return std::make_unique<edm::ParameterDescription<std::vector<int32_t>>>(
+      "outputLinksSortedPF", std::vector<int32_t>(), true);
+}
 
 void L1TCorrelatorLayer1PatternFileWriter::write(const l1ct::Event& event) {
   if (writeInputs_) {
@@ -270,6 +282,7 @@ void L1TCorrelatorLayer1PatternFileWriter::write(const l1ct::Event& event) {
     writePuppi(event, outputs);
     if (outputLinkEgamma_ != -1)
       writeEgamma(event, outputs);
+    writeSortedPF(event, outputs);
     outputFileWriter_->addEvent(outputs);
   }
 
@@ -671,6 +684,24 @@ void L1TCorrelatorLayer1PatternFileWriter::writePuppi(const l1ct::Event& event, 
   }
   for (unsigned int i = 0; i < n; ++i) {
     out.add(l1t::demo::LinkId{"puppi", i}, links[i]);
+  }
+}
+
+// The PF sorter output, as the sorter leaves it in event.sortedpf: entry k goes to link
+// k % n, so a sorter that keeps its firmware layout (PFSorterBarrelEmulator: one entry per
+// output fiber and clock, empty ones included) gives the fibers word by word. With one
+// link, all entries go to it. Each link is padded with zeros to the frames of one event.
+void L1TCorrelatorLayer1PatternFileWriter::writeSortedPF(const l1ct::Event& event, l1t::demo::EventData& out) {
+  if (outputLinksSortedPF_.empty() || outputLinksSortedPF_[0] < 0)
+    return;
+  unsigned int n = outputLinksSortedPF_.size();
+  std::vector<std::vector<ap_uint<64>>> links(n);
+  for (unsigned int k = 0, nk = event.sortedpf.size(); k < nk; ++k) {
+    links[k % n].push_back(event.sortedpf[k].pack());
+  }
+  for (unsigned int i = 0; i < n; ++i) {
+    links[i].resize(tfTmuxFactor_ * nOutputFramesPerBX_, ap_uint<64>(0));
+    out.add(l1t::demo::LinkId{"sortedpf", i}, links[i]);
   }
 }
 

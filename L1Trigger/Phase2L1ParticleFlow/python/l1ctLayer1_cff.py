@@ -8,6 +8,7 @@ from L1Trigger.Phase2L1ParticleFlow.pfClustersFromCombinedCalo_cff import l1tPFC
 from L1Trigger.Phase2L1ParticleFlow.l1TkEgAlgoEmulator_cfi import tkEgAlgoParameters,tkEgSorterParameters
 
 from L1Trigger.Phase2L1ParticleFlow.mlAssociation_cfi import NNVtxAssociationPSet
+from L1Trigger.Phase2L1ParticleFlow.l1ctLayer1_patternWriters_cff import srOrder
 switchOnNNAssoc = cms.bool(False)
 
 virtBoard0 = (5, 14, 23, 32, 41, 50, 6, 15, 24, 33, 42, 51, 7, 16, 25, 34, 43, 52)
@@ -63,6 +64,16 @@ l1tLayer1Barrel = cms.EDProducer("L1TCorrelatorLayer1Producer",
     ),
     regionizerAlgo = cms.string("Ideal"),
     pfAlgo = cms.string("PFAlgo3"),
+    pfSorterAlgo = cms.string("Barrel"),
+    pfSorterParameters = cms.PSet(  # the PF scouting output of the APx barrel board
+        nSlotsCharged = cms.uint32(22),  # PF slots per region the firmware carries
+        nSlotsNeutral = cms.uint32(27),  # (merged neutrals: 12 photons, then 15 hadrons)
+        nTicks = cms.uint32(3),          # slots per link and region
+        nOutputs = cms.uint32(3),        # output fibers
+        nClocks = cms.uint32(162),       # read-out clocks per event
+        nDepth = cms.uint32(162),        # objects per link and event
+        regionOrder = cms.vuint32(*srOrder),  # the order the PF algorithm outputs the regions
+    ),
     pfAlgoParameters = cms.PSet(
         nTrack = cms.uint32(25),
         nCalo = cms.uint32(18),
@@ -286,6 +297,16 @@ l1tLayer1HGCal = cms.EDProducer("L1TCorrelatorLayer1Producer",
         useMLAssociation = switchOnNNAssoc, #Enable Association Network
         NNVtxAssociation = NNVtxAssociationPSet,
     ),
+    pfSorterAlgo = cms.string("Endcap"),
+    pfSorterParameters = cms.PSet(
+        nLinksCharged = cms.uint32(4),
+        nLinksNeutral = cms.uint32(3),
+        nObjPerLink = cms.uint32(9),
+        nSlotsCharged = cms.uint32(30),  # PF charged / neutral slots per region, as the
+        nSlotsNeutral = cms.uint32(20),  # firmware links carry them (NTKSORTED, NPFNEUTRAL)
+        nOutputs = cms.uint32(3),
+        nClocks = cms.uint32(200),  # 0 = nObjPerLink * (number of regions)
+    ),
     tkEgAlgoParameters = tkEgAlgoParameters.clone(
         nTRACK = 30,
         nTRACK_EGIN = 10,
@@ -400,6 +421,7 @@ l1tLayer1HGCalNoTK = cms.EDProducer("L1TCorrelatorLayer1Producer",
             )
         ),
     pfAlgo = cms.string("PFAlgoDummy"),
+    pfSorterAlgo = cms.string("Fwd"),
     pfAlgoParameters = cms.PSet(
         nCalo = cms.uint32(12),
         nMu = cms.uint32(4), # unused
@@ -470,6 +492,7 @@ l1tLayer1HF = cms.EDProducer("L1TCorrelatorLayer1Producer",
     hadPtCut = cms.double(15.0),
     trkPtCut = cms.double(2.0),
     pfAlgo = cms.string("PFAlgoDummy"),
+    pfSorterAlgo = cms.string("None"),
     pfAlgoParameters = cms.PSet(
         nCalo = cms.uint32(18),
         nMu = cms.uint32(4), # unused
