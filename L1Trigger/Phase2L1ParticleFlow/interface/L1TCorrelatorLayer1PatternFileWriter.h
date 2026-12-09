@@ -43,7 +43,8 @@ private:
   uint32_t gctNumberOfObjects_;
   uint32_t gttLatency_;
 
-  std::vector<uint32_t> outputRegions_, outputLinksPuppi_, outputLinksSortedPF_;
+  std::vector<uint32_t> outputRegions_, outputLinksPuppi_;
+  std::vector<int32_t> outputLinksSortedPF_;
   unsigned int nPuppiFramesPerRegion_;
   int32_t outputBoard_, outputLinkEgamma_;
   uint32_t nEgammaObjectsOut_;
@@ -78,6 +79,7 @@ private:
   static std::unique_ptr<edm::ParameterDescriptionNode> describeGTT();
   static std::unique_ptr<edm::ParameterDescriptionNode> describePuppi();
   static std::unique_ptr<edm::ParameterDescriptionNode> describeEG();
+  static std::unique_ptr<edm::ParameterDescriptionNode> describeSortedPF();
 
   void configTimeSlices(const edm::ParameterSet& iConfig,
                         const std::string& prefix,
@@ -102,9 +104,9 @@ private:
   void writeGMT(const l1ct::Event& event, l1t::demo::EventData& out);
   void writeGTT(const l1ct::Event& event, l1t::demo::EventData& out);
   void writePuppi(const l1ct::Event& event, l1t::demo::EventData& out);
-  void writeSortedPF(const l1ct::Event& event, l1t::demo::EventData& out);
   void writeEgamma(const l1ct::OutputBoard& egboard, std::vector<ap_uint<64>>& out);
   void writeEgamma(const l1ct::Event& event, l1t::demo::EventData& out);
+  void writeSortedPF(const l1ct::Event& event, l1t::demo::EventData& out);
   void writeDebugs(const l1ct::Event& event, l1t::demo::EventData& out);
 };
 
