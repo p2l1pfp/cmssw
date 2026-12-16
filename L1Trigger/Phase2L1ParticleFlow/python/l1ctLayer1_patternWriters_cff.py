@@ -18,6 +18,7 @@ _barrelWriterOutputOnly = cms.PSet(
     tmuxFactor = cms.uint32(18),
     outputLinksPuppi = cms.vuint32(*range(6)),
     outputLinkEgamma = cms.int32(6),
+    outputLinksSortedPF = cms.vint32(-1), # not used for now
     nEgammaObjectsOut = cms.uint32(16),
     nInputFramesPerBX = cms.uint32(9),
     nOutputFramesPerBX = cms.uint32(9),
@@ -94,6 +95,7 @@ _hgcalWriterConfig = cms.PSet(
     gttNumberOfPVs = cms.uint32(_gttNumberOfPVs),
     outputLinksPuppi = cms.vuint32(*range(3)),
     outputLinkEgamma = cms.int32(3),
+    outputLinksSortedPF = cms.vint32(-1),
 )
 ## Ideal configuration: 27 input links from tf, 36 from hgc, 3 from gmt, 1 from gtt, in this order; output 3 puppi + 1 e/gamma
 _hgcalPosWriterConfig = _hgcalWriterConfig.clone(
@@ -110,6 +112,16 @@ hgcalPosOutputWriterConfig = _hgcalPosWriterConfig.clone(
 hgcalNegOutputWriterConfig = _hgcalNegWriterConfig.clone(
    outputFileName = cms.string("l1HGCalNeg-outputs")
 )
+hgcalPFOutputWriterConfig = _hgcalWriterConfig.clone(
+   outputFileName = cms.string("l1HGCalPF-outputs"),
+   # The sorter emits one TM18 stream covering both endcaps.
+   tmuxFactor = cms.uint32(18),
+   outputRegions = cms.vuint32(*range(18)),
+   outputLinksSortedPF = cms.vint32(0),
+   outputLinksPuppi = cms.vuint32(),
+   outputLinkEgamma = cms.int32(-1),
+)
+
 ## Current configurations for VU9P
 hgcalPosVU9PWriterConfig = _hgcalPosWriterConfig.clone()
 hgcalNegVU9PWriterConfig = _hgcalNegWriterConfig.clone()
@@ -162,7 +174,8 @@ hgcalWriterConfigs = [
     hgcalPosVU9PWriterConfig,
     hgcalNegVU9PWriterConfig,
     hgcalPosVU13PWriterConfig,
-    hgcalNegVU13PWriterConfig
+    hgcalNegVU13PWriterConfig,
+    hgcalPFOutputWriterConfig
 ]
 
 #####################################################################################################################
@@ -185,7 +198,15 @@ _hgcalNoTKWriterConfig = cms.PSet(
 )
 hgcalNoTKOutputWriterConfig = _hgcalNoTKWriterConfig.clone(
     outputLinksPuppi = cms.vuint32(*range(4)),
+    outputLinksSortedPF = cms.vint32(-1),
     outputFileName = cms.string("l1HGCalNoTK-outputs")
+)
+hgcalNoTKPFOutputWriterConfig = _hgcalNoTKWriterConfig.clone(
+    tmuxFactor = cms.uint32(18),
+    eventsPerFile = cms.uint32(4),
+    outputLinksPuppi = cms.vuint32(),
+    outputLinksSortedPF = cms.vint32(0),
+    outputFileName = cms.string("l1HGCalNoTKPF-outputs"),
 )
 hgcalNoTKVU13PWriterConfig = _hgcalNoTKWriterConfig.clone()
 for t in range(3):
@@ -196,7 +217,8 @@ hgcalNoTKVU13PWriterConfig.inputFileName = cms.string("l1HGCalNoTK-inputs-vu13p"
 
 hgcalNoTKWriterConfigs = [
     hgcalNoTKOutputWriterConfig,
-    hgcalNoTKVU13PWriterConfig
+    hgcalNoTKVU13PWriterConfig,
+    hgcalNoTKPFOutputWriterConfig,
 ]
 
 #####################################################################################################################
@@ -298,6 +320,7 @@ hgcalWriterOutputTM18WriterConfig = _hgcalWriterTM18.clone(
    outputRegions = cms.vuint32(*range(18)),
    outputLinksPuppi = cms.vuint32(*range(2)),
    outputLinkEgamma = cms.int32(2),
+   outputLinksSortedPF = cms.vint32(3),
 )
 hgcalWriterVU9PTM18WriterConfig = _hgcalWriterTM18.clone(
    inputFileName = cms.string("l1HGCalTM18-inputs-vu9p"),
@@ -339,6 +362,7 @@ hgcalNoTKOutputTM18WriterConfig = _hgcalWriterTM18.clone(
    outputRegions = cms.vuint32(*range(18)),
    outputBoard = cms.int32(-1),#0,1),
    outputLinksPuppi = cms.vuint32(*range(2)),
+   outputLinksSortedPF = cms.vint32(2),
    outputLinkEgamma = cms.int32(-1),
 )
 
@@ -350,6 +374,7 @@ _hfWriterOutputOnly = cms.PSet(
     partition = cms.string("HF"),
     tmuxFactor = cms.uint32(6),
     outputLinksPuppi = cms.vuint32(*range(3)),
+    outputLinksSortedPF = cms.vint32(-1),
     nOutputFramesPerBX = cms.uint32(9),
     fileFormat = cms.string("EMPv2"),
     outputFileExtension = cms.string("txt.gz"),
